@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐹 මීයව  අල්ලන්න!</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #272829;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            user-select: none;
+            
+        }
+        h1 {
+            color: #12e435;
+            margin-bottom: 10px;
+        }
+        #score-board {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+        #grid {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            gap: 20px;
+            justify-content: center;
+            margin: 20px auto;
+        }
+        .hole {
+            width: 100px;
+            height: 100px;
+            background-color: #b17c48;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 10px 15px rgba(0,0,0,0.5);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .mole {
+            font-size: 60px;
+            display: none;
+            transition: transform 0.5s;
+        }
+        .hole.up .mole {
+            display: block;
+            animation: pop 0.5s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0) translateY(20px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+        .hole:active {
+            transform: scale(0.95);
+        }
+        #start-btn {
+            padding: 15px 30px;
+            font-size: 20px;
+            background-color: #2ecc71;
+            color: rgb(201, 22, 22);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #27ae60;
+            transition: all 0.1s;
+        }
+        #start-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #27ae60;
+        }
+        #start-btn:disabled {
+            background-color: #95a5a6;
+            box-shadow: 0 5px 0 #7f8c8d;
+            cursor: not-allowed;
+        }
+        #message {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🐹 මීයව  අල්ලන්න!</h1>
+    
+    <div id="score-board">
+        <span>ලකුණු: <span id="score">0</span></span>
+        <span>කාලය: <span id="time">60</span>s</span>
+    </div>
+
+    <div id="grid">
+        <div class="hole"><span class="mole">🐹</span></div>
+        <div class="hole"><span class="mole">🐹</span></div>
+        <div class="hole"><span class="mole">🐹</span></div>
+        <div class="hole"><span class="mole">🐹</span></div>
+        <div class="hole"><span class="mole">🐹</span></div>
+        <div class="hole"><span class="mole">🐹</span></div>
+        <div class="hole"><span class="mole">🐹</span></div>
+        <div class="hole"><span class="mole">🐹</span></div>
+        <div class="hole"><span class="mole">🐹</span></div>
+    </div>
+
+    <button id="start-btn">ක්‍රීඩාව පටන් ගන්න</button>
+    <div id="message"></div>
+
+    <script>
+        const holes = document.querySelectorAll('.hole');
+        const scoreEl = document.getElementById('score');
+        const timeEl = document.getElementById('time');
+        const startBtn = document.getElementById('start-btn');
+        const messageEl = document.getElementById('message');
+        
+        let score = 0;
+        let timeLeft = 60;
+        let gameTimer;
+        let moleTimer;
+        let isPlaying = false;
+
+        function randomHole() {
+            // පරණ මීයව  සඟවන්න
+            holes.forEach(h => h.classList.remove('up'));
+            
+            // අලුත් මීයව  පෙන්නන්න
+            const idx = Math.floor(Math.random() * holes.length);
+            holes[idx].classList.add('up');
+            
+            // මීයව  ඉන්න කාලය (Random)
+            const timeUp = Math.random() * 800 + 400; 
+            moleTimer = setTimeout(() => {
+                holes[idx].classList.remove('up');
+                if (timeLeft > 0) randomHole();
+            }, timeUp);
+        }
+
+        function whack(e) {
+            if (!isPlaying) return;
+            const hole = e.currentTarget;
+            if (!hole.classList.contains('up')) return;
+            
+            score++;
+            scoreEl.textContent = score;
+            hole.classList.remove('up');
+            clearTimeout(moleTimer);
+            
+            // ඊළඟ මීයව  ඉක්මනට එන්න
+            randomHole(); 
+        }
+
+        function startGame() {
+            score = 0;
+            timeLeft = 60;
+            isPlaying = true;
+            scoreEl.textContent = score;
+            timeEl.textContent = timeLeft;
+            startBtn.disabled = true;
+            messageEl.textContent = "";
+            holes.forEach(h => h.classList.remove('up'));
+
+            // කාලය ගණන් කරන්න
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                timeEl.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+
+            randomHole();
+        }
+
+        function endGame() {
+            isPlaying = false;
+            clearInterval(gameTimer);
+            clearTimeout(moleTimer);
+            holes.forEach(h => h.classList.remove('up'));
+            startBtn.disabled = false;
+            
+            if (score >= 20) {
+                messageEl.textContent = `🏆 සුපිරි! ඔයා ලකුණු ${score}ක් ගත්තා. ඔයා සුපිරි!`;
+            } else if (score >= 10) {
+                messageEl.textContent = `👍 හොඳයි! ඔයා ලකුණු ${score}ක් ගත්තා. තව ටිකක් උත්සාහ කරන්න!`;
+            } else {
+                messageEl.textContent = `😅 ඔයා ලකුණු ${score}ක් ගත්තා. ඊළඟ පාර වේගෙන් අල්ලන්න!`;
+            }
+        }
+
+        // Click events
+        holes.forEach(hole => hole.addEventListener('click', whack));
+        startBtn.addEventListener('click', startGame);
+    </script>
+</body>
+</html>
